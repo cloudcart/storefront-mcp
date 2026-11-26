@@ -364,6 +364,13 @@ customer on its "not found" page. Each path and what serves it:
 | \`/download/product/…\` | \`productFileLink\` — signed URLs that expire |
 | \`/withdrawal/{reference}\` | \`returnByReference\` |
 
+**A campaign's link.** The store's campaign messages (e-mail, text, Viber, web
+push) add \`cc_campaign\` and \`cc_subscriber\` to their links on the store's
+domain. Send both, as they came, to \`campaignLinkOpen(campaign, subscriber)\`
+— it counts the click — take them out of the address, and keep \`cc_campaign\`
+for seven days as the cart's \`CartAttributionInput.campaignLink\`, so the order
+counts for the campaign. Nitrogen's \`Analytics.Provider\` does all three.
+
 A hash, code or key in the path is the customer's key: the page is private,
 never cached, and a link that matches nothing answers \`null\` or an error
 without saying why. The checkout's own links (\`/checkout/…\`) are the
