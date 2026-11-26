@@ -299,6 +299,21 @@ returns the access token. **There is deliberately no password login and no
 password reset.** The store's confirmation and password links sign the customer
 in by their code instead: \`customerSignInByLink(kind, code)\`, below.
 
+**Sign-in with Google**, while \`shop.googleSignIn\` is not null (the store has
+the Google Connect app and keeps accounts). Google's own prompt ("One Tap") or
+button, opened with \`googleSignIn.clientId\` and a nonce the storefront made for
+the visitor, hands the page an ID token: \`customerSignInWithGoogle(idToken,
+nonce)\` signs in the customer the Google account is connected to in the store,
+else the one with its e-mail (connected then). For an e-mail the store has no
+customer for it creates nothing and answers \`registration\` — Google's e-mail,
+names and a \`hash\` — and \`customerCreateWithGoogle(hash, input)\` registers
+them by the store's rules (its policies too) and signs them in, with no code.
+The ID token's \`picture\` and \`given_name\` are the account's picture and
+first name. The client is CloudCart's: Google shows its prompt and button only
+on a domain that client lists, so a storefront's domain is added by CloudCart's
+support. Nitrogen has the pieces: \`getGoogleSignInSettings\`,
+\`customerAccount.signInWithGoogle\`, \`<GoogleOneTap>\`, \`<GoogleSignInButton>\`.
+
 \`customer(customerAccessToken)\` is the account area in one query: \`orders\`,
 \`wishlist\`, \`downloads\`, \`payments\`, \`returns\`, \`addresses\`,
 \`billingAddresses\`, \`defaultAddress\`, \`numberOfOrders\`, \`tags\`.
