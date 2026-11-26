@@ -296,7 +296,8 @@ store's up-sell and cross-sell app they do nothing, and the line gets a warning.
 
 Sign in with \`customerLoginCodeSend\`, then \`customerLoginCodeVerify\`, which
 returns the access token. **There is deliberately no password login and no
-password reset.**
+password reset.** The store's confirmation and password links sign the customer
+in by their code instead: \`customerSignInByLink(kind, code)\`, below.
 
 \`customer(customerAccessToken)\` is the account area in one query: \`orders\`,
 \`wishlist\`, \`downloads\`, \`payments\`, \`returns\`, \`addresses\`,
@@ -324,6 +325,34 @@ client returning from a payment provider asks the store what the payment did.
 a sign-in**, by the reference from the notification email. Returns need the
 merchant's returns app; without it they answer \`null\` or a \`NOT_AVAILABLE\`
 error.
+
+## The links the store sends
+
+The store's e-mails, text messages and pushes link to its own domain, so a
+Nitrogen storefront must have a page for each — a missing one leaves the
+customer on its "not found" page. Each path and what serves it:
+
+| Path | The API |
+|---|---|
+| \`/account/order/i/{hash}\`, \`/account/order/{hash}\` | \`orderByHash(hash, kind)\` — a guest's order, with \`invoice\` and \`proforma\` |
+| \`/subscribers/subscriptions/{hash}\` | \`subscriberSubscriptions\`, \`subscriberSubscriptionsUpdate\` |
+| \`/subscribers/verify/{hash}\` | \`subscriberEmailVerify\` |
+| \`/subscribers/cart/{hash}\` | \`cartRestoreForSubscriber\` |
+| \`/restore-abandoned/{code}/{source}/{discount?}\` | \`cartRestoreAbandoned\` |
+| \`/cart/{key}\` | \`cartAddFromLink\` |
+| \`/cart/discount:{code}\`, \`/discount/{code}\` | \`cartDiscountCodesUpdate\` |
+| \`/cart/add/{variant}/{quantity?}\` | \`cartLinesAdd\` |
+| \`/auth/confirm-email/{code}\`, \`/auth/reset-password/{code}\` | \`customerSignInByLink(kind, code)\` — signs in at once |
+| \`/tracking/{waybill}\` | \`parcelTracking(waybill)\` |
+| \`/product_preview/create/s/{hash}\` | \`productReviewInvitation\`, \`productReviewCreateFromInvitation\` |
+| \`/account/subscriptions/{reference}\` | \`customer\`'s subscriptions, \`customerSubscription*\` |
+| \`/download/product/…\` | \`productFileLink\` — signed URLs that expire |
+| \`/withdrawal/{reference}\` | \`returnByReference\` |
+
+A hash, code or key in the path is the customer's key: the page is private,
+never cached, and a link that matches nothing answers \`null\` or an error
+without saying why. The checkout's own links (\`/checkout/…\`) are the
+platform's. The \`cloudcart-nitrogen\` skill has each page's route.
 
 ---
 
