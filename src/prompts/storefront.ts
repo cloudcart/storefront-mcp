@@ -37,6 +37,27 @@ requests: you write \`#graphql\` documents, not headers.
 
 The \`cloudcart-nitrogen\` skill shows the code for each.
 
+### Personalisation (Affinity)
+
+Nitrogen 2.4.5 and later learn what each visitor leans to — categories,
+brands, sizes, colours, prices — in the visitor's own browser, from the
+storefront's analytics events, and show it: "Recommended for you", their "New",
+categories, brands and filter values in their order, the product page and the
+cards on their size or colour, the cart's suggestions, products on the empty
+cart, an empty search and the missing page. When a storefront lacks it (no
+\`useAffinityProducts\` under \`app/\`), propose it while you plan the pages, not
+as an afterthought: what the visitor will see, where, and what it can bring the
+merchant — larger orders (the cart's suggestions), more sales from the same
+visits, empty pages that sell. Never promise a figure: no uplift has been
+measured. On Nitrogen older than 2.4.5 it needs the move to \`^2.4.5\` first,
+which removes no export.
+
+The API sees none of it as a profile. A visitor's lists are ordinary \`products\`
+queries with \`filters\` (\`category\`, \`productVendor\`, \`price\`, \`available\`),
+one alias a list in one document, posted to the storefront's own route — never
+the visitor's interests in a URL — and the pages stay cached for everyone. The
+\`cloudcart-nitrogen-affinity\` skill has the steps.
+
 ## Authentication
 
 The storefront's access token goes in \`X-Storefront-Access-Token\`. It names the
@@ -135,8 +156,20 @@ a list comes in the store's own order.
 
 For "you may also like", \`product.relatedProducts\` pages through the merchant's
 linked products, then the product's category; \`product.linkedProducts\` is the
-linked ones alone. \`productRecommendations(productId | productHandle, intent)\`
-gives a short list: \`RELATED\` or \`COMPLEMENTARY\`.
+linked ones alone. \`productRecommendations(productId | productHandle, intent,
+first)\` gives a short list (10 unless \`first\` says, at most 50):
+
+- bound to a product, and leaving out its linked products: \`SIMILAR\` (nearest
+  by the meaning of its text), \`UPSELL\` (the same, priced above it),
+  \`ALTERNATIVE\` (in stock, near its price: for a sold-out product) and
+  \`ACCESSORY\` (from other categories: what goes with it);
+- by a counter, within the product's categories or across the store:
+  \`BEST_SELLING\`, \`TRENDING\`, \`NEW_ARRIVALS\`, \`TOP_RATED\`;
+- the merchant's own: \`RELATED\` and \`COMPLEMENTARY\`.
+
+\`fallback: false\` makes a kind with nothing to go on answer an empty list, so a
+block titled for it can hide. \`PERSONALIZED\`, \`CART\` and \`BOUGHT_TOGETHER\`
+are deprecated: a visitor's own lists are \`products\` with filters (below).
 
 ## Collections
 
