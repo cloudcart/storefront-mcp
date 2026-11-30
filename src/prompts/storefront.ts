@@ -366,6 +366,21 @@ customer on its "not found" page. Each path and what serves it:
 | \`/gift-card/{hash}\`, \`/gift-card/pdf/{hash}\` | \`giftCardByHash(hash)\` — the card, its QR and its PDF's signed URLs |
 | \`/gift-card/r/{hash}\`, \`/gift-card\` | \`giftCardRedeem(customerAccessToken, hash \\| code)\` — into the wallet; a guest signs in first |
 | \`/account/gift-cards\`, \`/account/wallet\` | \`customer\`'s \`giftCards\` and \`wallet\` (\`activity(transactionId)\` for \`?filters[id]=\`), \`customerGiftCardResend\` |
+| \`/account/pages\`, \`/private-page/{handle}\` | \`customer\`'s \`memberPages\` and \`privatePage(handle)\` — the Membership app's paid pages; without access the store's message, status 402 |
+| \`/account/subscriptions\` | \`customer\`'s \`subscriptions\`; the product page offers \`sellingPlanGroups\` and adds with \`sellingPlanId\` |
+| \`/bundles\`, \`/bundles/category/{slug}\` | \`products\`, \`collection.products\` with \`ProductFilter.isBundle\` |
+| \`/contacts/{product}\`, \`/about/{product?}\` | \`contactFormSubmit\` — a question about a product; \`/about\` redirects to the contact page |
+| \`/login\`, \`/register\`, \`/forgotten-password\`, \`/auth/forgotten\`, \`/confirm-email?code=\`, \`/account/withdrawals\` | none — the classic storefront's older addresses, redirected to the sign-in page, the registration, \`/auth/confirm-email/{code}\` and the account's returns |
+
+**The account's newer parts.** Buy again: the order's page (signed in, or by
+the e-mail's hash) offers it while \`Order.reorderable\`, and \`cartAddFromOrder\`
+puts the order's products into the buyer's cart by the cart's own rules (a
+wallet or gift card order refused). The wallet's top-up: \`customer.wallet.topUp\`
+while the store sells it, and \`customerWalletTopUp\` answers a \`checkoutUrl\` —
+a key, sent to at once and never logged. The e-mail confirmation: an
+unconfirmed customer (\`Customer.emailConfirmed\`) asks the link again with
+\`customerEmailConfirmationSend\`, shown while
+\`checkoutSettings.registration.unconfirmedAccountsRestricted\`.
 
 **A campaign's link.** The store's campaign messages (e-mail, text, Viber, web
 push) add \`cc_campaign\` and \`cc_subscriber\` to their links on the store's
