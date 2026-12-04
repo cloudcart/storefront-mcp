@@ -220,6 +220,18 @@ before, or the buyer lands on a 404.
 line or bundle, the buyer's contact and consents. It answers \`COMPLETED\` with the
 order, or \`FAILED\` with \`userErrors\`.
 
+**Buying on credit:** \`cartLinesAdd\` and \`cartCreate\` take a \`creditPlan\`
+(\`CartCreditPlanInput\`: \`paymentMethodHandle\`, \`creditPlanId\`,
+\`downPayment\`) from the first line's \`ProductVariant.creditOffers\`. The store
+checks it as its own add does and keeps it as the cart's payment, so the
+checkout opens with it chosen (\`Cart.selectedCreditPlan\`); a plan not offered
+adds nothing and answers a user error under \`creditPlan\`. Show the offer's
+figures; never compute an instalment.
+
+**The buyer's note** for the merchant: \`cartNoteUpdate(cartId, note)\` on the
+cart page; the checkout shows it and the order keeps it, an empty note takes it
+off. Read \`Cart.note\` only on the cart page — it is the buyer's own words.
+
 ## The API's own checkout
 
 For a client that runs its own checkout. **There are no steps:** no mutation has
