@@ -25,7 +25,8 @@ Nitrogen is CloudCart's framework for headless storefronts, and it sends the
 requests: you write \`#graphql\` documents, not headers.
 
 - The storefront's tokens and the buyer's IP go from the storefront's server.
-  The browser reaches the API only through the storefront's \`/api/sf\` proxy.
+  The browser reaches the API only through the storefront's \`/api/sf\` proxy,
+  with the public token alone.
 - The signed-in buyer's access token stays in the storefront's signed session
   cookie. A document that should run for that buyer declares
   \`$buyer: BuyerInput\` and \`@inContext(buyer: $buyer)\`, and the storefront
@@ -82,6 +83,35 @@ storage or client code.
 
 \`@inContext(country:, language:)\` are accepted and ignored: a store serves one
 country and one language.
+
+### Access scopes
+
+Each token reads what its scopes allow. A Nitrogen storefront has two tokens,
+each with its own set on the storefront's Storefront API tab in the admin: the
+public token, which reaches the browser, and the private token
+(\`X-Storefront-Private-Token\`), which stays on the storefront's server. A call
+with no token, on the store's own domain, gets the public defaults.
+
+- A field outside the set answers \`null\` with an error whose \`extensions\` are
+  \`{code: "ACCESS_DENIED", scope: "<the scope>"}\`; the rest of the document
+  answers. \`node\` and \`nodes\` leave out a type without its scope, and a
+  \`tag\` filter lists nothing without \`read_product_tags\`. Neither the schema
+  nor \`validate_graphql_codeblocks\` sees a scope.
+- Stock counts — \`ProductVariant.quantityAvailable\`, \`Product.totalInventory\`,
+  \`StoreStock.quantity\` — need \`read_product_inventory\`, which a public token
+  can never have and a new storefront's private set does not have. Ask whether
+  there is any instead: \`availableForSale\` and \`currentlyNotInStock\` on a
+  variant, \`StoreStock.available\` for a physical store. A cart line short of
+  stock says how many there are to every caller, in its \`INSUFFICIENT_STOCK\`
+  warning (\`CartLineWarning.quantityAvailable\`).
+- A product's tags and a tag's products need \`read_product_tags\`; a customer's
+  tags \`read_customer_tags\`; metafields and metaobjects \`read_metaobjects\`.
+- A discount's dates (\`ProductDiscount.startDate\`, \`endDate\`, \`endsAt\`) are
+  answered to every caller while its countdown is on (\`countdownOnListing\` or
+  \`countdownOnDetail\`); otherwise they need \`read_discount_schedules\`.
+- What the private token reads reaches visitors only through what the
+  storefront's server returns: a loader returns what the page renders, never
+  the raw answer (a rule's result, not the stock count it reads).
 
 ## Conventions that hold everywhere
 
